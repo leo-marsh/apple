@@ -1,4 +1,4 @@
-//
+﻿//
 //  AppleOverlayV2.mm — apple 覆盖层
 //  与 SwiftUI 控制台同款排版：卡片 / 发丝线 / 胶囊分段 / 底部按钮
 //  不使用原包的 ImGui 菜单，也不依赖 SCLAlertView
@@ -227,7 +227,10 @@ static UIFont  *APF(CGFloat s, UIFontWeight w) { return [UIFont systemFontOfSize
 
 #pragma mark - 显示控制
 
-@class APGestureTarget;
+@interface APGestureTarget : NSObject
++ (instancetype)shared;
+- (void)handle:(UILongPressGestureRecognizer *)g;
+@end
 
 static UIWindow *_panelWindow = nil;
 static BOOL _visible = NO;
@@ -282,3 +285,4 @@ static void APInstall(void) {
         [w addGestureRecognizer:lp];
     });
 }
+
