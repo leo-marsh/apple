@@ -84,6 +84,15 @@ NSDictionary *APDumpClasses(NSString *prefix) {
                                                      error:nil];
     [json writeToFile:path atomically:YES];
     NSLog(@"[apple] dump -> %@ (%lu classes)", path, (unsigned long)out.count);
+
+    // 同时把 JSON 以 base64 分块打进 syslog：USB 就能收，不需要越狱取文件
+    NSString *b64 = [json base64EncodedStringWithOptions:0];
+    NSUInteger chunk = 700;
+    for (NSUInteger i = 0; i < b64.length; i += chunk) {
+        NSUInteger len = MIN(chunk, b64.length - i);
+        NSLog(@"[apple-dump] %@", [b64 substringWithRange:NSMakeRange(i, len)]);
+    }
+    NSLog(@"[apple-dump] END total=%lu", (unsigned long)b64.length);
     return doc;
 }
 
