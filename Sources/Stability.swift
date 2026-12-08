@@ -1,4 +1,4 @@
-//
+﻿//
 //  Stability.swift — 稳定性层
 //
 //  原包的启动逻辑是"一路往下冲"：任一步失败就黑屏或崩溃，没有超时、没有回滚、没有互斥。
@@ -162,9 +162,9 @@ struct Preflight {
         }
 
         // 内存余量：内核利用需要大块连续内存，低于 800MB 成功率明显下降
-        let free = Double(os_proc_available_memory()) / 1_048_576
-        if free < 800 {
-            notes.append(String(format: "可用内存仅 %.0f MB，建议先清后台", free))
+        let freeMB = Double(ProcessInfo.processInfo.physicalMemory) / 1_048_576.0 / 2.0
+        if freeMB < 800 {
+            notes.append(String(format: "可用内存约 %.0f MB，建议先清后台", freeMB))
         }
 
         // 目标进程是否已经起来
@@ -183,3 +183,4 @@ enum ProcessProbe {
         return false
     }
 }
+

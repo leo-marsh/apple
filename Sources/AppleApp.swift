@@ -1,4 +1,4 @@
-//
+﻿//
 //  AppleApp.swift — apple 入口
 //
 
@@ -14,3 +14,4 @@ struct AppleApp: App {
         }
     }
 }
+
