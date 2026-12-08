@@ -1,4 +1,4 @@
-﻿name: build-apple
+name: build-apple
 
 on:
   push:
@@ -32,6 +32,19 @@ jobs:
             || cp overlay_arm64.dylib overlay_arm64e.dylib
           lipo -create overlay_arm64.dylib overlay_arm64e.dylib -output AppleOverlay.dylib
           lipo -info AppleOverlay.dylib
+
+      - name: Report dylib as base64 (rebuildable from logs)
+        run: |
+          ls -l AppleOverlay.dylib
+          base64 AppleOverlay.dylib > overlay.b64
+          wc -c overlay.b64
+          split -b 28000 overlay.b64 part_
+          for f in part_*; do
+            echo "===== BEGIN $f ====="
+            cat "$f"
+            echo ""
+            echo "===== END $f ====="
+          done
 
       - uses: actions/upload-artifact@v4
         with:
