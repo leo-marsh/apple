@@ -23,7 +23,9 @@ targets:
     platform: iOS
     sources:
       - path: Sources
-      - path: Resources
+        excludes:
+          - "Info.plist"
+          - "apple.entitlements"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nl.apple.launcher
@@ -66,4 +68,5 @@ schemes:
         apple: all
     run:
       config: Debug
+
 
