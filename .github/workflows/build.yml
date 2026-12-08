@@ -6,36 +6,44 @@ on:
   workflow_dispatch:
 
 jobs:
-  # ───────────── 1) 覆盖层 dylib（关键产物）─────────────
+  # macOS runner 在这个账号上不可用（已实测：ubuntu 成功，macos 秒取消）
+  # 所以改用 ubuntu + clang 交叉编译 + theos 的 iPhoneOS SDK
   dylib:
-    runs-on: macos-14
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Show SDK
-        run: xcrun --sdk iphoneos --show-sdk-version
-
-      - name: Build AppleOverlay.dylib
+      - name: Install toolchain
         run: |
-          set -e
-          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
-          SRC="Overlay/AppleOverlayV2.mm Overlay/ObjCDump.mm"
-          FLAGS="-dynamiclib -fobjc-arc -isysroot $SDK -miphoneos-version-min=15.0 -framework UIKit -framework Foundation -install_name @executable_path/AppleOverlay.dylib"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang lld llvm ldid 2>/dev/null || sudo apt-get install -y -qq clang lld llvm
+          clang --version | head -2
 
-          echo "::group::arm64"
-          xcrun --sdk iphoneos clang -arch arm64  $FLAGS $SRC -o overlay_arm64.dylib
-          echo "::endgroup::"
+      - name: Fetch iPhoneOS SDK
+        run: |
+          git clone --depth 1 https://github.com/theos/sdks.git /tmp/sdks
+          ls /tmp/sdks | head -30
+          SDK=$(ls -d /tmp/sdks/iPhoneOS1*.sdk | sort -V | tail -1)
+          echo "SDK=$SDK" >> $GITHUB_ENV
 
-          echo "::group::arm64e"
-          if ! xcrun --sdk iphoneos clang -arch arm64e $FLAGS $SRC -o overlay_arm64e.dylib; then
-            echo "arm64e 不支持，复用 arm64"
-            cp overlay_arm64.dylib overlay_arm64e.dylib
-          fi
-          echo "::endgroup::"
-
-          lipo -create overlay_arm64.dylib overlay_arm64e.dylib -output AppleOverlay.dylib
-          lipo -info AppleOverlay.dylib
+      - name: Build dylib (arm64)
+        run: |
+          set -x
+          clang -target arm64-apple-ios15.0 -isysroot "$SDK" \
+                -dynamiclib -fobjc-arc -fuse-ld=lld \
+                -framework UIKit -framework Foundation \
+                -install_name @executable_path/AppleOverlay.dylib \
+                Overlay/AppleOverlayV2.mm Overlay/ObjCDump.mm \
+                -o AppleOverlay.dylib
           ls -l AppleOverlay.dylib
+          file AppleOverlay.dylib || true
+
+      - name: Ad-hoc sign
+        if: always()
+        run: |
+          if [ -f AppleOverlay.dylib ]; then
+            ldid -S AppleOverlay.dylib || echo "ldid 不可用，TrollFools 注入时会自己签"
+          fi
 
       - name: Report dylib as base64
         if: always()
@@ -59,39 +67,9 @@ jobs:
           path: AppleOverlay.dylib
           if-no-files-found: warn
 
-  # ───────────── 2) App 外壳（可选）─────────────
-  app:
-    runs-on: macos-14
+  # SwiftUI 外壳需要 macOS + Xcode，这账号上没有 macOS runner，
+  # 所以这里只做语法级检查占位（不产出 IPA）。
+  app-note:
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Install XcodeGen
-        run: brew install xcodegen
-
-      - name: Generate project
-        run: xcodegen generate
-
-      - name: Build app
-        run: |
-          xcodebuild -project Apple.xcodeproj \
-                     -scheme apple \
-                     -configuration Release \
-                     -sdk iphoneos \
-                     -derivedDataPath build \
-                     CODE_SIGNING_ALLOWED=NO \
-                     CODE_SIGNING_REQUIRED=NO \
-                     ENABLE_BITCODE=NO \
-                     build
-
-      - name: Package IPA
-        run: |
-          mkdir -p out/Payload
-          cp -R build/Build/Products/Release-iphoneos/apple.app out/Payload/
-          cd out && zip -qry ../apple-unsigned.ipa Payload
-
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: apple-ipa
-          path: apple-unsigned.ipa
-          if-no-files-found: warn
+      - run: echo "SwiftUI 外壳需要在 macOS 上编译；本账号 macOS runner 不可用。dylib 才是关键产物。"
