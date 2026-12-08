@@ -1,4 +1,4 @@
-name: build-apple
+﻿name: build-apple
 
 on:
   push:
@@ -76,3 +76,4 @@ jobs:
         with:
           name: apple-ipa
           path: apple-unsigned.ipa
+
