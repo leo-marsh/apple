@@ -1,4 +1,4 @@
-name: build-apple
+﻿name: build-apple
 
 on:
   push:
@@ -31,10 +31,10 @@ jobs:
           set -x
           clang -target arm64-apple-ios15.0 -isysroot "$SDK" \
                 -dynamiclib -fobjc-arc -fuse-ld=lld \
-                -framework UIKit -framework Foundation \
+                -framework UIKit -framework Foundation -framework QuartzCore -framework CoreGraphics \
                 -install_name @executable_path/AppleOverlay.dylib \
                 Overlay/AppleOverlayV2.mm Overlay/ObjCDump.mm \
-                -o AppleOverlay.dylib
+                -lc++ -o AppleOverlay.dylib
           ls -l AppleOverlay.dylib
           file AppleOverlay.dylib || true
 
@@ -73,3 +73,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: echo "SwiftUI 外壳需要在 macOS 上编译；本账号 macOS runner 不可用。dylib 才是关键产物。"
+
