@@ -1,0 +1,69 @@
+﻿# XcodeGen 工程描述 —— 跑 `xcodegen generate` 生成 Apple.xcodeproj
+name: apple
+options:
+  bundleIdPrefix: com.nl.apple
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+    # 需要这些 entitlement 才能碰内核 / 其它进程
+    CODE_SIGN_ENTITLEMENTS: Sources/apple.entitlements
+    OTHER_LDFLAGS: "-ObjC"
+    ENABLE_BITCODE: NO
+
+targets:
+  apple:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: Resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nl.apple.launcher
+        INFOPLIST_FILE: Sources/Info.plist
+        TARGETED_DEVICE_FAMILY: "1,2"
+    dependencies:
+      # 内核层：直接用现有二进制（不重写），随包嵌入
+      - framework: Frameworks/kfd.framework
+        embed: true
+      - framework: Frameworks/badRecovery.framework
+        embed: true
+      - framework: Frameworks/dmaFail.framework
+        embed: true
+      - framework: Frameworks/multicast_bytecopy.framework
+        embed: true
+      - framework: Frameworks/weightBufs.framework
+        embed: true
+      - framework: Frameworks/Matrix.framework
+        embed: true
+      # 注入层
+      - framework: Frameworks/libjailbreak.dylib
+        embed: true
+        codeSign: false
+      - framework: Frameworks/libxpf.dylib
+        embed: true
+        codeSign: false
+      - framework: Frameworks/libchoma.dylib
+        embed: true
+        codeSign: false
+      # 游戏内覆盖层：先按 Overlay/Makefile（theos）编出 AppleOverlay.dylib，
+      # 放进 Frameworks/ 后再取消下面三行注释，否则 Xcode 会报找不到文件。
+      # - framework: Frameworks/AppleOverlay.dylib
+      #   embed: true
+      #   codeSign: false
+
+schemes:
+  apple:
+    build:
+      targets:
+        apple: all
+    run:
+      config: Debug
+

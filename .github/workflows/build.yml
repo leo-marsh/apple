@@ -1,0 +1,78 @@
+name: build-apple
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  # ─────────────────────────────────────────────
+  # 1) 覆盖层 dylib：注入进游戏用的那个（最关键的产物）
+  # ─────────────────────────────────────────────
+  dylib:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show SDK
+        run: xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Build AppleOverlay.dylib (arm64 + arm64e)
+        run: |
+          set -e
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          COMMON=(-dynamiclib -fobjc-arc -isysroot "$SDK" -miphoneos-version-min=15.0
+                  -framework UIKit -framework Foundation
+                  -install_name @executable_path/AppleOverlay.dylib)
+          SRC="apple/Overlay/AppleOverlayV2.mm apple/Overlay/ObjCDump.mm"
+
+          xcrun --sdk iphoneos clang -arch arm64  "${COMMON[@]}" $SRC -o overlay_arm64.dylib
+          # arm64e 在新 Xcode 上可能不被接受，失败就复用 arm64
+          xcrun --sdk iphoneos clang -arch arm64e "${COMMON[@]}" $SRC -o overlay_arm64e.dylib \
+            || cp overlay_arm64.dylib overlay_arm64e.dylib
+          lipo -create overlay_arm64.dylib overlay_arm64e.dylib -output AppleOverlay.dylib
+          lipo -info AppleOverlay.dylib
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AppleOverlay-dylib
+          path: AppleOverlay.dylib
+
+  # ─────────────────────────────────────────────
+  # 2) App 本体：SwiftUI 外壳（可选，壳用）
+  # ─────────────────────────────────────────────
+  app:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: apple
+        run: xcodegen generate
+
+      - name: Build .app (unsigned)
+        working-directory: apple
+        run: |
+          xcodebuild -project Apple.xcodeproj \
+                     -scheme apple \
+                     -configuration Release \
+                     -sdk iphoneos \
+                     -derivedDataPath build \
+                     CODE_SIGNING_ALLOWED=NO \
+                     CODE_SIGNING_REQUIRED=NO \
+                     ENABLE_BITCODE=NO \
+                     build
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p out/Payload
+          cp -R apple/build/Build/Products/Release-iphoneos/apple.app out/Payload/
+          cd out && zip -qry ../apple-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apple-ipa
+          path: apple-unsigned.ipa
