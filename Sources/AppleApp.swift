@@ -10,7 +10,6 @@ struct AppleApp: App {
         WindowGroup {
             ContentView()
                 .statusBarHidden(false)
-                .persistentSystemOverlays(.hidden)   // 让面板更贴近"覆盖层"质感
         }
     }
 }
