@@ -1,4 +1,4 @@
-﻿//
+//
 //  AppleApp.m — apple · 游戏辅助（双主题 / 横竖屏 / 自绘组件）
 //
 
@@ -553,7 +553,7 @@ static UIView *makeTile(NSString *sym, UIColor *ca, UIColor *cb) {
     APSegmented *seg = [[APSegmented alloc] initWithItems:@[@"自瞄", @"透视", @"功能", @"其他"]];
     [left addArrangedSubview:seg];
 
-    [left addArrangedSubview:[self lab:@"透视" font:SF(12.5, UIFontWeightSemibold) color:TH.ink3]];
+    [left addArrangedSubview:[self lab:@"自瞄" font:SF(12.5, UIFontWeightSemibold) color:TH.ink3]];
     APCard *g1 = [[APCard alloc] initWithRadius:18];
     [g1.stack addArrangedSubview:[[APRow alloc] initWithIcon:makeTile(@"scope", RGBA(63,160,255,1), RGBA(10,99,216,1))
                                                        title:@"自瞄辅助"
