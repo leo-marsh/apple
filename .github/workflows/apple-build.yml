@@ -75,11 +75,11 @@ jobs:
       - name: Assemble bundle and package IPA
         run: |
           set -e
-          rm -rf Payload out
-          mkdir -p Payload/Apple.app out
-          cp Apple Payload/Apple.app/Apple
-          chmod +x Payload/Apple.app/Apple
-          cp Resources/Icons/icon.png Resources/Icons/icon@2x.png Resources/Icons/icon@3x.png Payload/Apple.app/
+          rm -rf dist out
+          mkdir -p dist/Payload/Apple.app out
+          cp Apple dist/Payload/Apple.app/Apple
+          chmod +x dist/Payload/Apple.app/Apple
+          cp Resources/Icons/icon.png Resources/Icons/icon@2x.png Resources/Icons/icon@3x.png dist/Payload/Apple.app/
           {
             echo '<?xml version="1.0" encoding="UTF-8"?>'
             echo '<plist version="1.0"><dict>'
@@ -97,9 +97,10 @@ jobs:
             echo '<key>UILaunchScreen</key><dict/>'
             echo '<key>UIUserInterfaceStyle</key><string>Dark</string>'
             echo '</dict></plist>'
-          } > Payload/Apple.app/Info.plist
-          cd Payload && zip -qry ../out/apple-standalone.ipa Apple.app && cd ..
+          } > dist/Payload/Apple.app/Info.plist
+          cd dist && zip -qry ../out/apple-standalone.ipa Payload && cd ..
           ls -l out/
+          python3 -c "import zipfile;print(zipfile.ZipFile('out/apple-standalone.ipa').namelist()[:6])"
 
       - uses: actions/upload-artifact@v4
         if: always()
