@@ -1,4 +1,4 @@
-//
+﻿//
 //  AppleApp.m — apple · 游戏辅助（双主题 / 横竖屏 / 自绘组件）
 //
 
@@ -516,7 +516,7 @@ static UIView *makeTile(NSString *sym, UIColor *ca, UIColor *cb) {
     icon.layer.cornerRadius = 12;
     icon.layer.cornerCurve = kCACornerCurveContinuous;
     icon.backgroundColor = RGBA(220,60,52,1);
-    UILabel *glyph = [self lab:@"A" font:SF(20, UIFontWeightHeavy) color:UIColor.whiteColor];
+    UILabel *glyph = [self lab:@"和" font:SF(18, UIFontWeightHeavy) color:UIColor.whiteColor];
     glyph.textAlignment = NSTextAlignmentCenter;
     [icon addSubview:glyph];
     [row addSubview:icon];
@@ -525,7 +525,7 @@ static UIView *makeTile(NSString *sym, UIColor *ca, UIColor *cb) {
     txt.axis = UILayoutConstraintAxisVertical;
     txt.spacing = 3;
     txt.translatesAutoresizingMaskIntoConstraints = NO;
-    [txt addArrangedSubview:[self lab:@"三角洲行动  PRO" font:SF(16.5, UIFontWeightSemibold) color:TH.ink]];
+    [txt addArrangedSubview:[self lab:@"和平精英  PRO" font:SF(16.5, UIFontWeightSemibold) color:TH.ink]];
     self.sessionLabel = [self lab:@"● 已连接 · 会话 00:00:00" font:SF(12.5, UIFontWeightRegular) color:TH.ink2];
     [txt addArrangedSubview:self.sessionLabel];
     [row addSubview:txt];
@@ -550,13 +550,13 @@ static UIView *makeTile(NSString *sym, UIColor *ca, UIColor *cb) {
     [dev.stack addArrangedSubview:row];
     [left addArrangedSubview:dev];
 
-    APSegmented *seg = [[APSegmented alloc] initWithItems:@[@"瞄准", @"视觉", @"操控", @"性能"]];
+    APSegmented *seg = [[APSegmented alloc] initWithItems:@[@"自瞄", @"透视", @"功能", @"其他"]];
     [left addArrangedSubview:seg];
 
-    [left addArrangedSubview:[self lab:@"瞄准" font:SF(12.5, UIFontWeightSemibold) color:TH.ink3]];
+    [left addArrangedSubview:[self lab:@"透视" font:SF(12.5, UIFontWeightSemibold) color:TH.ink3]];
     APCard *g1 = [[APCard alloc] initWithRadius:18];
     [g1.stack addArrangedSubview:[[APRow alloc] initWithIcon:makeTile(@"scope", RGBA(63,160,255,1), RGBA(10,99,216,1))
-                                                       title:@"瞄准辅助"
+                                                       title:@"自瞄辅助"
                                                     trailing:[APRow value:@"标准  ›"]]];
     APRow *r2 = [[APRow alloc] initWithIcon:makeTile(@"arrow.up.right", RGBA(255,179,64,1), RGBA(224,122,0,1))
                                       title:@"后坐力补偿" trailing:[APSwitch new]];
@@ -569,14 +569,14 @@ static UIView *makeTile(NSString *sym, UIColor *ca, UIColor *cb) {
     ((APRow *)g1.stack.arrangedSubviews.lastObject).hair.hidden = YES;
     [left addArrangedSubview:g1];
 
-    [left addArrangedSubview:[self lab:@"视觉增强" font:SF(12.5, UIFontWeightSemibold) color:TH.ink3]];
+    [left addArrangedSubview:[self lab:@"透视" font:SF(12.5, UIFontWeightSemibold) color:TH.ink3]];
     APCard *g2 = [[APCard alloc] initWithRadius:18];
     APRow *r4 = [[APRow alloc] initWithIcon:makeTile(@"square.dashed", RGBA(74,222,122,1), RGBA(31,158,69,1))
-                                      title:@"轮廓描边" trailing:[APSwitch new]];
+                                      title:@"玩家透视" trailing:[APSwitch new]];
     [g2.stack addArrangedSubview:r4];
     [(APSwitch *)r4.subviews[2] setOn:YES];
     [g2.stack addArrangedSubview:[[APRow alloc] initWithIcon:makeTile(@"arrow.up.left", RGBA(142,142,147,1), RGBA(90,90,95,1))
-                                                       title:@"距离标记" trailing:[APSwitch new]]];
+                                                       title:@"物资透视" trailing:[APSwitch new]]];
     ((APRow *)g2.stack.arrangedSubviews.lastObject).hair.hidden = YES;
     [left addArrangedSubview:g2];
 
@@ -623,8 +623,8 @@ static UIView *makeTile(NSString *sym, UIColor *ca, UIColor *cb) {
     UIStackView *tt = [UIStackView new];
     tt.axis = UILayoutConstraintAxisVertical;
     tt.spacing = 2;
-    [tt addArrangedSubview:[self lab:@"瞄准辅助" font:SF(26, UIFontWeightBold) color:TH.ink]];
-    [tt addArrangedSubview:[self lab:@"实时预览 · 当前档位 标准" font:SF(13, UIFontWeightRegular) color:TH.ink2]];
+    [tt addArrangedSubview:[self lab:@"玩家透视" font:SF(26, UIFontWeightBold) color:TH.ink]];
+    [tt addArrangedSubview:[self lab:@"实时预览 · 目标高亮" font:SF(13, UIFontWeightRegular) color:TH.ink2]];
     [head addArrangedSubview:tt];
     UIView *sp = [UIView new];
     [head addArrangedSubview:sp];
@@ -777,3 +777,5 @@ int main(int argc, char *argv[]) {
         return UIApplicationMain(argc, argv, nil, @"APDelegate");
     }
 }
+
+
