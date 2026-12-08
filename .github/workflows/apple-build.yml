@@ -1,4 +1,4 @@
-name: apple-build
+﻿name: apple-build
 
 on:
   push:
@@ -69,7 +69,7 @@ jobs:
           set -e
           clang -target arm64-apple-ios15.0 -isysroot "$SDK" -fobjc-arc -fuse-ld=lld \
                 -framework UIKit -framework Foundation -framework CoreGraphics -framework QuartzCore \
-                -lc++ App/main.m -o Apple
+                -lc++ App/AppleApp.m -o Apple
           ls -l Apple
 
       - name: Assemble bundle and package IPA
@@ -93,7 +93,7 @@ jobs:
             echo '<key>CFBundleIconFiles</key><array><string>icon.png</string><string>icon@2x.png</string><string>icon@3x.png</string></array>'
             echo '<key>MinimumOSVersion</key><string>15.0</string>'
             echo '<key>UIRequiredDeviceCapabilities</key><array><string>arm64</string></array>'
-            echo '<key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string></array>'
+            echo '<key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string></array>'
             echo '<key>UILaunchScreen</key><dict/>'
             echo '<key>UIUserInterfaceStyle</key><string>Dark</string>'
             echo '</dict></plist>'
@@ -108,3 +108,4 @@ jobs:
           name: apple-standalone-ipa
           path: out/apple-standalone.ipa
           if-no-files-found: warn
+
